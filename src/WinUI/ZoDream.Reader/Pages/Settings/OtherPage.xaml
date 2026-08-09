@@ -42,7 +42,8 @@
                     <ToggleSwitch />
                 </lbs:SettingsCard>
                 <TextBlock Style="{StaticResource GroupHeaderStyle}" Text="其他设置" />
-                <lbs:SettingsCard Header="设置本地密码" />
+                <lbs:SettingsCard Header="设置本地密码" IsClickEnabled="True" />
+                <lbs:SettingsCard Header="NPK字典" IsClickEnabled="True" />
                 <lbs:SettingsCard Header="用户代理" />
                 <lbs:SettingsCard Header="图片绘制缓存" />
                 <lbs:SettingsCard Header="预下载" />
