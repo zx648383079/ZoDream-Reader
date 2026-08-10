@@ -168,11 +168,19 @@
                         </MenuFlyout>
                     </SplitButton.Flyout>
                 </SplitButton>
-                <Button
-                    Command="{Binding SaveCommand}"
-                    Content="&#xE74E;"
-                    Style="{StaticResource LargeIconBtn}"
-                    ToolTipService.ToolTip="保存为书籍" />
+                <SplitButton Style="{StaticResource ToolGroupStyle}">
+                    <Button
+                        Command="{Binding SaveCommand}"
+                        Content="&#xE74E;"
+                        Style="{StaticResource LargeIconBtn}"
+                        ToolTipService.ToolTip="保存书籍" />
+                    <SplitButton.Flyout>
+                        <MenuFlyout Placement="Bottom">
+                            <MenuFlyoutItem Command="{Binding SaveCommand}" Text="保存" />
+                            <MenuFlyoutItem Command="{Binding SaveAsCommand}" Text="保存为" />
+                        </MenuFlyout>
+                    </SplitButton.Flyout>
+                </SplitButton>
                 <Button
                     Command="{Binding CatalogCommand}"
                     Content="&#xE8A4;"

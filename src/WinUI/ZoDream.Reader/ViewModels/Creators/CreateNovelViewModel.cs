@@ -38,6 +38,7 @@ namespace ZoDream.Reader.ViewModels
             OpenCommand = new RelayCommand(TapOpen);
             DragCommand = new RelayCommand<IEnumerable<IStorageItem>>(TapDrag);
             SaveCommand = new RelayCommand(TapSave);
+            SaveAsCommand = new RelayCommand(TapSaveAs);
             BasicCommand = new RelayCommand(TapBasic);
             CatalogCommand = new RelayCommand(TapCatalog);
             AddImageCommand = new RelayCommand(TapAddImage);
@@ -277,6 +278,7 @@ namespace ZoDream.Reader.ViewModels
         public ICommand AppendFromFileCommand { get; private set; }
         public ICommand AppendFromPasteCommand { get; private set; }
         public ICommand SaveCommand { get; private set; }
+        public ICommand SaveAsCommand { get; private set; }
         public ICommand CatalogCommand { get; private set; }
         public ICommand BasicCommand { get; private set; }
         public ICommand AddImageCommand { get; private set; }
@@ -440,13 +442,13 @@ namespace ZoDream.Reader.ViewModels
             }
             DeserializeAppend(dialog.ViewModel.Read(res));
         }
-        private async void TapSave()
+
+        private async void TapSaveAs()
         {
             if (Items.Count == 0)
             {
                 return;
             }
-            SaveSection(_current);
             var picker = new FileSavePicker(_app.AppWindowId);
             picker.FileTypeChoices.Add("书籍", [".npk"]);
             picker.FileTypeChoices.Add("TXT书籍", [".txt"]);
@@ -458,12 +460,41 @@ namespace ZoDream.Reader.ViewModels
                 picker.SuggestedFolder = Path.GetDirectoryName(_fileName) ?? string.Empty;
             }
             var file = await picker.PickSaveFileAsync();
-            if (file is null)
+            if (file is null) 
+            {
+                return;
+            }
+            SaveAsFile(file.Path);
+        }
+        private async void TapSave()
+        {
+            if (Items.Count == 0)
+            {
+                return;
+            }
+            
+            if (string.IsNullOrEmpty(_fileName))
+            {
+                TapSaveAs();
+                return;
+            }
+            if (await _app.ConfirmAsync($"是否覆盖《{Path.GetFileName(_fileName)}》"))
+            {
+                SaveAsFile(_fileName);
+                return;
+            }
+            TapSaveAs();
+        }
+
+        private async void SaveAsFile(string fileName)
+        {
+            SaveSection(_current);
+            if (string.IsNullOrEmpty(fileName))
             {
                 return;
             }
             INovelWriter? writer = null;
-            var extension = Path.GetExtension(file.Path);
+            var extension = Path.GetExtension(fileName);
             if (extension == ".txt")
             {
                 writer = new TxtWriter(Serialize());
@@ -484,9 +515,9 @@ namespace ZoDream.Reader.ViewModels
             {
                 return;
             }
-            using var fs = File.Create(file.Path);
+            using var fs = File.Create(fileName);
             writer.Write(fs);
-            _fileName = file.Path;
+            _fileName = fileName;
             await _app.ConfirmAsync("保存成功");
         }
         private void TapBasic()
@@ -1095,7 +1126,17 @@ namespace ZoDream.Reader.ViewModels
             {
                 return;
             }
-            Items.Move(data.ItemsIndex[0], Math.Max(data.TargetIndex, 0));
+            var from = data.ItemsIndex[0];
+            var to = data.TargetIndex;
+            if (to < 0)
+            {
+                to = 0;
+            } 
+            else if (to >= Items.Count)
+            {
+                to = Items.Count - 1;
+            }
+            Items.Move(from, to);
         }
 
         private void TapAddNew(IEditableSection? arg)
